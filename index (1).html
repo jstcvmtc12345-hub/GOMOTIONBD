@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoMotion BD - ঢাকা এক্সক্লুসিভ সুপার-অ্যাপ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Hind Siliguri', sans-serif; }
+    .hero-bg {
+      background: linear-gradient(135deg, rgba(4, 120, 87, 0.85) 0%, rgba(13, 148, 136, 0.85) 50%, rgba(17, 94, 89, 0.9) 100%),
+                  url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+    }
+    @keyframes moveBike {
+      0% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      100% { transform: translateX(-5px); }
+    }
+    .animate-delivery {
+      animation: moveBike 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Live Order Notification Bar -->
+  <div id="orderNotificationBar" class="hidden bg-emerald-700 text-white px-4 py-3 shadow-md fixed top-16 left-0 right-0 z-50 flex items-center justify-between transition-all">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center shrink-0 animate-pulse">
+        <i data-lucide="bell" class="w-4 h-4 text-white"></i>
+      </div>
+      <div>
+        <span class="text-[10px] uppercase font-bold text-emerald-200 block tracking-wider">সক্রিয় অর্ডার আপডেট</span>
+        <span id="orderNotifTitle" class="text-xs md:text-sm font-bold block"></span>
+      </div>
+    </div>
+    <button onclick="switchTab('orders')" class="bg-white text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-bold shadow hover:bg-emerald-50 transition-colors shrink-0">
+      অর্ডার দেখুন
+    </button>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-sm border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <button id="brandHomeBtn" class="flex items-center gap-2 text-left focus:outline-none group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            <span class="tracking-tight text-xl font-mono">G</span>
+          </div>
+          <div>
+            <span class="font-bold text-lg tracking-tight block leading-none bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 bg-clip-text text-transparent drop-shadow-sm">GoMotion BD</span>
+            <span class="text-[10px] text-emerald-500 font-bold uppercase tracking-wider">ঢাকা এক্সক্লুসিভ</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button data-tab="home" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">হোম</button>
+        <button data-tab="rides" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">রাইড শেয়ার</button>
+        <button data-tab="food" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">খাবার ও ডেলিভারি</button>
+        <button data-tab="shop" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">কেনাকাটা</button>
+      </nav>
+
+      <!-- Auth, Share, Theme & Orders -->
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="ডার্ক/লাইট মোড">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
+        <button id="shareAppBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold hover:bg-emerald-100 transition-colors" title="অ্যাপ শেয়ার করুন">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">অ্যাপ শেয়ার</span>
+        </button>
+        <button data-tab="orders" class="nav-tab relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">অর্ডার</span>
+          <span id="activeOrderBadge" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+        <button id="authHeaderBtn" class="flex items-center gap-1.5 pl-2 text-xs font-medium border-l border-slate-200 dark:border-slate-700">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span id="userProfileName">লগইন</span>
+        </button>
+        <button id="logoutBtn" class="px-2 py-1 rounded text-red-500 text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors hidden" title="লগআউট">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Nav -->
+  <nav class="md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-around text-xs font-semibold">
+    <button data-tab="home" class="nav-tab py-1 flex flex-col items-center gap-0.5"><i data-lucide="home" class="w-5 h-5"></i> হোম</button>
+    <button data-tab="rides" class="nav-tab py-1 flex flex-col items-center gap-0.5"><i data-lucide="car" class="w-5 h-5"></i> রাইড</button>
+    <button data-tab="food" class="nav-tab py-1 flex flex-col items-center gap-0.5"><i data-lucide="utensils" class="w-5 h-5"></i> খাবার</button>
+    <button data-tab="shop" class="nav-tab py-1 flex flex-col items-center gap-0.5"><i data-lucide="shopping-bag" class="w-5 h-5"></i> শপ</button>
+    <button data-tab="orders" class="nav-tab py-1 flex flex-col items-center gap-0.5"><i data-lucide="file-text" class="w-5 h-5"></i> অর্ডার</button>
+  </nav>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- Auth Section -->
+    <section id="view-auth" class="hidden max-w-md mx-auto bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          <h2 id="authTitle" class="text-xl font-bold">লগইন করুন</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">আপনার নিজস্ব অ্যাকাউন্ট তৈরি বা প্রবেশ করুন</p>
+        </div>
+        <div class="flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+          <button id="authTabLogin" class="px-3 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-slate-700 text-emerald-600 shadow-sm">লগইন</button>
+          <button id="authTabRegister" class="px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400">রেজিস্ট্রেশন</button>
+        </div>
+      </div>
+      
+      <form id="authForm" class="space-y-4">
+        <div id="registerNameGroup" class="hidden">
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">পূর্ণ নাম</label>
+          <input type="text" id="nameInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:border-emerald-600" placeholder="আপনার নাম লিখুন">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">মোবাইল নম্বর</label>
+          <input type="text" id="mobileInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:border-emerald-600" placeholder="যেমন: 017XXXXXXXX" required>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">পাসওয়ার্ড</label>
+          <input type="password" id="passwordInput" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:border-emerald-600" placeholder="আপনার গোপন পাসওয়ার্ড" required>
+        </div>
+        <button type="submit" id="submitAuthBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition-colors shadow-sm">প্রবেশ করুন</button>
+      </form>
+    </section>
+
+    <!-- Home View -->
+    <section id="view-home" class="space-y-8">
+      
+      <!-- Hero Section -->
+      <div class="relative rounded-3xl hero-bg p-8 md:p-14 text-white overflow-hidden shadow-lg">
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
+            গোল্ড স্ট্যান্ডার্ড সার্ভিস
+          </span>
+          <h1 class="text-3xl md:text-5xl font-bold leading-tight">
+            <span class="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-200 bg-clip-text text-transparent">GoMotion BD</span> এখন ঢাকাতে প্রতিদিনের সুপার অ্যাপ
+          </h1>
+          <p class="text-sm md:text-base text-emerald-100 leading-relaxed font-normal">
+            গুলশান থেকে মিরপুর, উত্তরা থেকে ধানমন্ডি—আপনার শহরের যেকোনো প্রান্তে নিরাপদ রাইড, প্রিয় খাবার ও নিত্যপ্রয়োজনীয় কেনাকাটা এখন এক ছাতার নিচে।
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button data-tab="rides" class="nav-tab px-5 py-3 rounded-xl bg-white text-emerald-950 font-bold text-sm shadow-md hover:bg-emerald-50 transition-colors">
+              রাইড বুক করুন
+            </button>
+            <button data-tab="food" class="nav-tab px-5 py-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm shadow-md hover:bg-amber-400 transition-colors">
+              খাবার অর্ডার করুন
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instant Service Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-bold">আপনার প্রয়োজনীয় সেবা</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">এক ক্লিকেই বেছে নিন আপনার পছন্দের সেবা</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Ride Sharing Card (Delivery Man Riding Bike with GoMotion BD Logo) -->
+          <div data-tab="rides" class="nav-tab cursor-pointer relative overflow-hidden rounded-2xl h-64 p-6 flex flex-col justify-end text-white shadow-sm hover:shadow-md transition-all group border border-emerald-500/20">
+            <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80" alt="রাইড শেয়ারিং" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/50 to-transparent"></div>
+            
+            <!-- Branded Delivery Box Badge -->
+            <div class="relative z-10 animate-delivery mb-2 bg-emerald-900/90 backdrop-blur px-3 py-1.5 rounded-xl w-fit border border-emerald-400/40 flex items-center gap-2 shadow-lg">
+              <div class="w-6 h-6 rounded bg-emerald-600 flex items-center justify-center text-white font-bold text-[10px]">GBD</div>
+              <span class="font-bold text-emerald-300 text-xs tracking-wide">GoMotion BD</span>
+            </div>
+            
+            <div class="relative z-10 space-y-1">
+              <h3 class="font-bold text-xl text-white">রাইড শেয়ারিং</h3>
+              <p class="text-xs text-slate-300">হেলমেট পরিহিত রাইডারে নিরাপদ যাত্রা।</p>
+            </div>
+            <div class="relative z-10 mt-3 text-xs font-bold text-emerald-400 flex items-center gap-1">
+              রাইড অপশনে যান <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+
+          <!-- Food Delivery Card -->
+          <div data-tab="food" class="nav-tab cursor-pointer relative overflow-hidden rounded-2xl h-64 p-6 flex flex-col justify-end text-white shadow-sm hover:shadow-md transition-all group border border-amber-500/20">
+            <img src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=800&q=80" alt="খাবার ডেলিভারি" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/50 to-transparent"></div>
+            
+            <div class="relative z-10 space-y-1">
+              <h3 class="font-bold text-xl text-white">খাবার ডেলিভারি</h3>
+              <p class="text-xs text-slate-300">ডেলিভারি পার্টনারের মাধ্যমে দ্রুত খাবার আপনার ঠিকানায়।</p>
+            </div>
+            <div class="relative z-10 mt-3 text-xs font-bold text-amber-400 flex items-center gap-1">
+              মেনু দেখুন <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+
+          <!-- Shopping Card (Saree & Punjabi) -->
+          <div data-tab="shop" class="nav-tab cursor-pointer relative overflow-hidden rounded-2xl h-64 p-6 flex flex-col justify-end text-white shadow-sm hover:shadow-md transition-all group">
+            <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=80" alt="কেনাকাটা" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent"></div>
+            <div class="relative z-10 space-y-1">
+              <h3 class="font-bold text-xl text-white">ফ্যাশন ও কেনাকাটা</h3>
+              <p class="text-xs text-slate-200">শাড়ি, পাঞ্জাবি ও প্রিমিয়াম পোশাকের কালেকশন।</p>
+            </div>
+            <div class="relative z-10 mt-3 text-xs font-bold text-purple-400 flex items-center gap-1">
+              শপিং করুন <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Rides View -->
+    <section id="view-rides" class="hidden grid lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+        <div>
+          <h2 class="text-xl font-bold">রাইড শেয়ার বুকিং (ঢাকা মেট্রো)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">আপনার বর্তমান লোকেশন অনুযায়ী বাহন নির্বাচন করুন।</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600"></i> পিকআপ লোকেশন
+            </label>
+            <div id="pickupAreas" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2 border border-slate-100 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Vehicles -->
+        <div>
+          <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-3">বাহন নির্বাচন</label>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button class="vehicle-card p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-left space-y-2 transition-all hover:bg-slate-50" data-base="50">
+              <i data-lucide="bike" class="w-6 h-6 text-emerald-600"></i>
+              <h4 class="font-bold text-sm">বাইক</h4>
+              <span class="block font-bold text-emerald-600 text-sm">৳৬৫</span>
+            </button>
+            <button class="vehicle-card p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-left space-y-2 transition-all hover:bg-slate-50" data-base="90">
+              <i data-lucide="car-front" class="w-6 h-6 text-slate-600 dark:text-slate-400"></i>
+              <h4 class="font-bold text-sm">সিএনজি</h4>
+              <span class="block font-bold text-sm">৳১১৫</span>
+            </button>
+            <button class="vehicle-card p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-left space-y-2 transition-all hover:bg-slate-50" data-base="150">
+              <i data-lucide="car" class="w-6 h-6 text-slate-600 dark:text-slate-400"></i>
+              <h4 class="font-bold text-sm">প্রাইভেট কার</h4>
+              <span class="block font-bold text-sm">৳১৯০</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Summary -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <h3 class="font-bold border-b border-slate-100 dark:border-slate-800 pb-2">যাত্রীর বিবরণ (বাধ্যতামূলক)</h3>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">পূর্ণ নাম</label>
+            <input type="text" id="orderCustomerName" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:border-emerald-600" placeholder="আপনার নাম লিখুন">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">বিস্তারিত ঠিকানা</label>
+            <input type="text" id="orderCustomerAddress" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:border-emerald-600" placeholder="হাউস, রোড, এলাকা (ঢাকা)">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1">মোবাইল নম্বর</label>
+            <input type="tel" id="orderCustomerPhone" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:border-emerald-600" placeholder="যেমন: 017XXXXXXXX">
+          </div>
+        </div>
+        <button id="bookRideBtn" class="w-full py-3.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-md transition-colors">
+          রাইড কনফার্ম করুন
+        </button>
+      </div>
+    </section>
+
+    <!-- Food Delivery View -->
+    <section id="view-food" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold">ফুড ডেলিভারি (ঢাকা সিটি)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">আপনার পছন্দের খাবার অর্ডার করুন, আমরা ঢাকা মেট্রোতে দ্রুত ডেলিভারি দিচ্ছি।</p>
+        </div>
+      </div>
+      <div id="foodGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- Shop View -->
+    <section id="view-shop" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold">কেনাকাটা (ঢাকা)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">মুদি ও লাইফস্টাইল পণ্য</p>
+        </div>
+      </div>
+      <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- Orders History View -->
+    <section id="view-orders" class="hidden max-w-2xl mx-auto space-y-6">
+      <div>
+        <h2 class="text-xl font-bold">আপনার অর্ডারসমূহ</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">শুধুমাত্র অর্ডার করার ১০ মিনিটের মধ্যে ক্যানসেল করা সম্ভব</p>
+      </div>
+      <div id="ordersList" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    const ALL_DHAKA_LOCATIONS = [
+      "গুলশান-১", "গুলশান-২", "বনানী", "নিকেতন", "বারিধারা", "কেন্টনমেন্ট",
+      "মিরপুর ১", "মিরপুর ২", "মিরপুর ৬", "মিরপুর ১০", "মিরপুর ১১", "মিরপুর ১২",
+      "পল্লবী", "কাফরুল", "শেওড়াপাড়া", "কাজীপাড়া", "আগারগাঁও", "শ্যামলী",
+      "কল্যাণপুর", "গাবতলী", "টেকনিক্যাল", "মোহাম্মদপুর", "ধানমন্ডি", "কলাবাগান",
+      "কাঁঠালবাগান", "লালমাটিয়া", "হাতিরপুল", "শাহবাগ", "রমনা", "নিউ মার্কেট",
+      "আজিমপুর", "লালবাগ", "চকবাজার", "হাতিরঝিল", "বাড্ডা", "উত্তর বাড্ডা",
+      "রামপুরা", "মালিবাগ", "মৌচাক", "শান্তিনগর", "কাকরাইল", "সেগুনবাগিচা",
+      "পল্টন", "মতিঝিল", "কমলাপুর", "সবুজবাগ", "বাসাবো", "খিলগাঁও", "গোরান",
+      "রামপুরা", "খিলক্ষেত", "উত্তরা সেক্টর ১", "উত্তরা সেক্টর ৩", "উত্তরা সেক্টর ৭",
+      "উত্তরা সেক্টর ১১", "উত্তরা সেক্টর ১৩", "উত্তরা দিয়াবাড়ি", "আব্দুল্লাহপুর",
+      "টঙ্গী", "সাভার", "কেরানীগঞ্জ", "যাত্রাবাড়ী", "শনির আখড়া", "পোস্তগোলা",
+      "ওয়ারী", "গেন্ডারিয়া", "সূত্রাপুর", "পুরান ঢাকা", "রমনা", "তেজগাঁও", "নাখালপাড়া"
+    ];
+
+    const state = {
+      user: {
+        name: localStorage.getItem('g_user_name') || '',
+        mobile: localStorage.getItem('g_user_mobile') || '',
+        isLoggedIn: localStorage.getItem('g_logged_in') === 'true',
+        isRegistering: false
+      },
+      activeTab: 'home',
+      activePickup: 'গুলশান-১',
+      selectedVehicle: { type: 'বাইক', base: 50 },
+      orders: JSON.parse(localStorage.getItem('g_orders') || '[]'),
+      customers: JSON.parse(localStorage.getItem('g_customers') || '{}')
+    };
+
+    const FOOD_ITEMS = [
+      { id: 'f1', name: 'কাচ্চি বিরিয়ানি', desc: 'খাসির মাংস ও সুগন্ধি চাল', price: 280, img: 'https://images.unsplash.com/photo-1633964913295-ceb43826e7c9?auto=format&fit=crop&w=600&q=80' },
+      { id: 'f2', name: 'চিকেন বার্গার', desc: 'চিজ ও জুসি প্যাটি', price: 220, img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80' },
+      { id: 'f3', name: 'চিকেন পিৎজা', desc: '১২ ইঞ্চি চিজ লোডেড', price: 450, img: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80' },
+      { id: 'f4', name: 'ফ্রেঞ্চ ফ্রাই', desc: 'মুচমুচে পটেটো ফিঙ্গারস', price: 150, img: 'https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 's1', name: 'টি-শার্ট (প্রিমিয়াম কটন)', desc: 'আরামদায়ক ক্যাজুয়াল টি-শার্ট', price: 450, img: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=600&q=80' },
+      { id: 's2', name: 'ফর্মাল শার্ট', desc: '১০০% সুতি অফিস ও পার্টি ওয়্যার', price: 850, img: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=600&q=80' },
+      { id: 's3', name: 'ডেনিম প্যান্ট', desc: 'স্টাইলিশ ব্লু জিন্স', price: 1200, img: 'https://images.unsplash.com/photo-1542272604-787c96357d67?auto=format&fit=crop&w=600&q=80' },
+      { id: 's4', name: 'পাঞ্জাবি (এথনিক)', desc: 'উৎসবের উপযোগী সুতি পাঞ্জাবি', price: 1500, img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    function formatBDT(amount) {
+      return `৳${Math.round(amount)}`;
+    }
+
+    function renderLocations() {
+      const container = document.getElementById('pickupAreas');
+      container.innerHTML = ALL_DHAKA_LOCATIONS.map(loc => {
+        const isActive = loc === state.activePickup;
+        return `
+          <button type="button" class="area-pick px-3 py-1 rounded-lg text-xs font-medium transition-all ${
+            isActive 
+              ? 'bg-emerald-600 text-white font-bold' 
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+          }" data-location="${loc}">${loc}</button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        if (tab.dataset.tab === tabName) {
+          tab.classList.add('text-emerald-500', 'font-bold');
+        } else {
+          tab.classList.remove('text-emerald-500', 'font-bold');
+        }
+      });
+
+      const views = ['auth', 'home', 'rides', 'food', 'shop', 'orders'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if(el) v === tabName ? el.classList.remove('hidden') : el.classList.add('hidden');
+      });
+
+      if (tabName === 'food') renderFood();
+      if (tabName === 'shop') renderShop();
+      if (tabName === 'orders') renderOrders();
+    }
+
+    function updateAuthUI() {
+      const nameEl = document.getElementById('userProfileName');
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (state.user.isLoggedIn) {
+        nameEl.textContent = state.user.name.split(' ')[0];
+        logoutBtn.classList.remove('hidden');
+        if (state.activeTab === 'auth') switchTab('home');
+      } else {
+        nameEl.textContent = 'লগইন';
+        logoutBtn.classList.add('hidden');
+        if (state.activeTab === 'orders') switchTab('auth');
+      }
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('mobileInput').value.trim();
+      const pass = document.getElementById('passwordInput').value.trim();
+      const name = document.getElementById('nameInput').value.trim();
+
+      if (state.user.isRegistering) {
+        if (!name || !identifier || !pass) {
+          alert('দয়া করে সব তথ্য পূরণ করুন।');
+          return;
+        }
+        state.customers[identifier] = { name, pass };
+        localStorage.setItem('g_customers', JSON.stringify(state.customers));
+        alert('রেজিস্ট্রেশন সফল হয়েছে! এখন লগইন করুন।');
+        document.getElementById('authTabLogin').click();
+      } else {
+        const customer = state.customers[identifier];
+        if (customer && customer.pass === pass) {
+          state.user.isLoggedIn = true;
+          state.user.name = customer.name;
+          state.user.mobile = identifier;
+          localStorage.setItem('g_logged_in', 'true');
+          localStorage.setItem('g_user_name', customer.name);
+          localStorage.setItem('g_user_mobile', identifier);
+          updateAuthUI();
+          switchTab('home');
+          return;
+        }
+
+        alert('ভুল মোবাইল নম্বর বা পাসওয়ার্ড।');
+      }
+    }
+
+    function renderFood() {
+      const grid = document.getElementById('foodGrid');
+      grid.innerHTML = FOOD_ITEMS.map(item => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <img src="${item.img}" alt="${item.name}" class="h-40 w-full object-cover">
+          <div class="p-4 space-y-1">
+            <h4 class="font-bold text-slate-900 dark:text-slate-100">${item.name}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${item.desc}</p>
+            <span class="block font-bold text-slate-900 dark:text-slate-100 pt-2 text-sm">${formatBDT(item.price)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderShop() {
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = SHOP_ITEMS.map(item => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <img src="${item.img}" alt="${item.name}" class="h-40 w-full object-cover">
+          <div class="p-4 space-y-1">
+            <h4 class="font-bold text-slate-900 dark:text-slate-100">${item.name}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${item.desc}</p>
+            <span class="block font-bold text-slate-900 dark:text-slate-100 pt-2 text-sm">${formatBDT(item.price)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateOrderBadge() {
+      const activeCount = state.orders.filter(o => o.status === 'সক্রিয়').length;
+      const badge = document.getElementById('activeOrderBadge');
+      if (activeCount > 0) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function showOrderNotification(order) {
+      const notifBar = document.getElementById('orderNotificationBar');
+      const notifTitle = document.getElementById('orderNotifTitle');
+      
+      notifTitle.innerText = `${order.type}: ${order.info} (${order.price})`;
+      notifBar.classList.remove('hidden');
+      
+      setTimeout(() => {
+        notifBar.classList.add('hidden');
+      }, 7000);
+    }
+
+    function bookRide() {
+      if (!state.user.isLoggedIn) {
+        alert('রাইড বুক করার আগে দয়া করে লগইন করুন।');
+        switchTab('auth');
+        return;
+      }
+
+      const customerName = document.getElementById('orderCustomerName').value.trim();
+      const customerAddress = document.getElementById('orderCustomerAddress').value.trim();
+      const customerPhone = document.getElementById('orderCustomerPhone').value.trim();
+
+      if (!customerName || !customerAddress || !customerPhone) {
+        alert('অনুগ্রহ করে আপনার নাম, ঠিকানা ও মোবাইল নম্বর পূরণ করুন।');
+        return;
+      }
+
+      const order = {
+        id: 'RIDE-' + Math.floor(Math.random() * 100000),
+        type: 'রাইড শেয়ার (ঢাকা)',
+        info: `${state.selectedVehicle.type} • পিকআপ: ${state.activePickup}`,
+        customerName,
+        customerAddress,
+        customerPhone,
+        timestamp: Date.now(),
+        price: formatBDT(state.selectedVehicle.base),
+        status: 'সক্রিয়'
+      };
+
+      state.orders.unshift(order);
+      localStorage.setItem('g_orders', JSON.stringify(state.orders));
+      
+      updateOrderBadge();
+      showOrderNotification(order);
+      renderOrders();
+
+      alert('রাইড সফলভাবে বুক করা হয়েছে!');
+      switchTab('orders');
+    }
+
+    function cancelOrder(orderId) {
+      const index = state.orders.findIndex(o => o.id === orderId);
+      if (index === -1) return;
+
+      const order = state.orders[index];
+      const now = Date.now();
+      const diffMinutes = (now - order.timestamp) / (1000 * 60);
+
+      if (diffMinutes > 10) {
+        alert('দুঃখিত, অর্ডার করার ১০ মিনিট পার হয়ে যাওয়ায় এটি ক্যানসেল করা সম্ভব নয়।');
+        renderOrders();
+        return;
+      }
+
+      order.status = 'বাতিল হয়েছে';
+      localStorage.setItem('g_orders', JSON.stringify(state.orders));
+      
+      updateOrderBadge();
+      alert('অর্ডারটি সফলভাবে বাতিল করা হয়েছে।');
+      renderOrders();
+    }
+
+    function renderOrders() {
+      updateOrderBadge();
+      const ordersList = document.getElementById('ordersList');
+      if (state.orders.length === 0) {
+        ordersList.innerHTML = `<div class="text-center py-12 text-slate-400">কোনো অর্ডার পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      ordersList.innerHTML = state.orders.map(order => {
+        const now = Date.now();
+        const diffMinutes = (now - order.timestamp) / (1000 * 60);
+        const canCancel = order.status === 'সক্রিয়' && diffMinutes <= 10;
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">${order.type}</span>
+              <span class="text-xs font-bold ${order.status === 'সক্রিয়' ? 'text-emerald-500' : 'text-red-500'}">${order.status}</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 dark:text-slate-100">${order.info}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">গ্রাহক: ${order.customerName} (${order.customerPhone})</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">ঠিকানা: ${order.customerAddress}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="font-bold text-slate-900 dark:text-slate-100 text-sm">ভাড়া: ${order.price}</span>
+              ${canCancel ? `<button onclick="cancelOrder('${order.id}')" class="px-3 py-1 bg-red-50 dark:bg-red-950/60 text-red-500 text-xs font-semibold rounded-xl hover:bg-red-100">ক্যানসেল করুন</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function init() {
+      const darkTheme = localStorage.getItem('theme') === 'light' ? false : true;
+      applyTheme(darkTheme);
+
+      renderLocations();
+      updateOrderBadge();
+      
+      document.getElementById('authForm').addEventListener('submit', handleAuth);
+      
+      document.getElementById('authTabLogin').addEventListener('click', () => {
+        state.user.isRegistering = false;
+        document.getElementById('authTabLogin').className = 'px-3 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-slate-700 text-emerald-600 shadow-sm';
+        document.getElementById('authTabRegister').className = 'px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400';
+        document.getElementById('registerNameGroup').classList.add('hidden');
+        document.getElementById('authTitle').textContent = 'লগইন করুন';
+      });
+
+      document.getElementById('authTabRegister').addEventListener('click', () => {
+        state.user.isRegistering = true;
+        document.getElementById('authTabRegister').className = 'px-3 py-1.5 rounded-md text-xs font-bold bg-white dark:bg-slate-700 text-emerald-600 shadow-sm';
+        document.getElementById('authTabLogin').className = 'px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400';
+        document.getElementById('registerNameGroup').classList.remove('hidden');
+        document.getElementById('authTitle').textContent = 'রেজিস্ট্রেশন করুন';
+      });
+
+      document.getElementById('authHeaderBtn').addEventListener('click', () => {
+        if (!state.user.isLoggedIn) switchTab('auth');
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        state.user.isLoggedIn = false;
+        localStorage.setItem('g_logged_in', 'false');
+        updateAuthUI();
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabName = tab.dataset.tab;
+          switchTab(tabName);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('area-pick')) {
+          document.querySelectorAll('.area-pick').forEach(b => {
+            b.className = 'area-pick px-3 py-1 rounded-lg text-xs font-medium transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700';
+          });
+          e.target.className = 'area-pick px-3 py-1 rounded-lg text-xs font-medium transition-all bg-emerald-600 text-white font-bold';
+          state.activePickup = e.target.dataset.location;
+        }
+      });
+
+      document.querySelectorAll('.vehicle-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.vehicle-card').forEach(b => b.className = 'vehicle-card p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-left space-y-2 transition-all hover:bg-slate-50');
+          btn.className = 'vehicle-card p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/40 text-left space-y-2 transition-all';
+          state.selectedVehicle = { type: btn.querySelector('h4').textContent, base: parseInt(btn.dataset.base) };
+        });
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const root = document.documentElement;
+        const currentDark = root.classList.contains('dark');
+        applyTheme(!currentDark);
+      });
+
+      function applyTheme(isDark) {
+        const root = document.documentElement;
+        const icon = document.getElementById('themeIcon');
+        if (isDark) {
+          root.classList.add('dark');
+          localStorage.setItem('theme', 'dark');
+          icon.setAttribute('data-lucide', 'sun');
+        } else {
+          root.classList.remove('dark');
+          localStorage.setItem('theme', 'light');
+          icon.setAttribute('data-lucide', 'moon');
+        }
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      document.getElementById('shareAppBtn').addEventListener('click', () => {
+        const appUrl = window.location.origin + window.location.pathname;
+        if (navigator.share) {
+          navigator.share({
+            title: 'Gomation BD - ঢাকা এক্সক্লুসিভ সুপার-অ্যাপ',
+            text: 'গোমেশন বিডি ঢাকাতে প্রতিদিনের সেরা সুপার অ্যাপ! রাইড শেয়ার, ফুড ডেলিভারি ও কেনাকাটার জন্য ব্যবহার করুন:',
+            url: appUrl
+          }).catch(() => {
+            copyToClipboard(appUrl);
+          });
+        } else {
+          copyToClipboard(appUrl);
+        }
+      });
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => {
+            alert('অ্যাপের লিঙ্ক কপি হয়েছে! এটি বন্ধুদের সাথে শেয়ার করুন।');
+          });
+        } else {
+          const textArea = document.createElement("textarea");
+          textArea.value = text;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand("copy");
+          document.body.removeChild(textArea);
+          alert('অ্যাপের লিঙ্ক কপি হয়েছে! এটি বন্ধুদের সাথে শেয়ার করুন।');
+        }
+      }
+
+      document.getElementById('bookRideBtn').addEventListener('click', bookRide);
+      document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('home'));
+
+      updateAuthUI();
+      renderFood();
+      renderShop();
+      switchTab('home');
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d233667.49930839284!2d90.2548770738415!3d23.78106723557056!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b8b087026b81%3A0x8fa563bbdd5904c2!2z4Kai4Ka-4KaV4Ka-!5e0!3m2!1sbn!2sbd!4v1797623280001!5m2!1sbn!2sbd" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
